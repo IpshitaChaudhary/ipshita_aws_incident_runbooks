@@ -22,6 +22,6 @@ A new environment variable was added to the task definition by hand and its `val
 3. Watch the deployment until running equals desired and the stopped-task count stays at zero.
 
 ## Prevention
-- Validate every `valueFrom` with a pattern in CI before registering a revision: `^arn:aws:secretsmanager:[a-z0-9-]+:\d{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}:[^:]+::$`.
+- Validate every `valueFrom` in CI before registering a revision. The cheapest check catches this exact bug: fail when the value contains `arn:` more than once. For the form used here (one JSON key from the default secret version) a full pattern is `^arn:aws:secretsmanager:[a-z0-9-]+:\d{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}:[^:]+::$`. Other valid forms exist (no key, a version stage or version id, SSM parameters), so widen the pattern to whatever your services really use.
 - The standard pipeline deploy action copies the service's **current** task definition and swaps only the image. A hand-edited revision that the service is not moved to is silently lost on the next deploy, so keep the source of truth in code.
 - Register, then run a tiny task in a non-production service before touching production.

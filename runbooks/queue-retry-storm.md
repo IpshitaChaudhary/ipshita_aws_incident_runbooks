@@ -24,7 +24,7 @@ In the second environment each Lambda invocation also fetched a fresh machine-to
 
 ## Fix
 1. **Stop the loop without losing data.** Save the event source mapping configuration to a file, then disable the mapping. Messages stay in the queue (retention is days), so nothing is lost.
-2. Ship the code change that stops sending the field the partner now rejects, and make permanent errors (HTTP 4xx) go to a dead-letter queue instead of back to the main queue.
+2. Ship the code change that stops sending the field the partner now rejects. Routing permanent errors to a dead-letter queue and backing off on re-queue were identified as follow-ups (see Prevention), they were not part of the hotfix.
 3. **Re-enable carefully.** Turn the mapping on with a maximum concurrency of 2 and a batching window of about 30 seconds so a backlog cannot burst against the application, watch for a few cycles, then restore the original configuration from the saved file.
 4. For the other environment, purge the backlog (it only held copies of one test order), then re-enable with the same concurrency cap.
 

@@ -6,7 +6,7 @@
 A user enters the one-time code for a phone-number login. The code is accepted, but the screen shows the spinner for as long as the user waits. The report arrived right after an infrastructure migration, so the first suspicion was the new setup.
 
 ## Impact
-Every successful login looked broken on the web app. Wrong codes still behaved correctly, which made the problem look intermittent.
+Seen in the development environment: every successful login looked broken on the web app. Wrong codes still behaved correctly, which made the problem look intermittent.
 
 ## Diagnosis
 Every layer was timed on the same attempt before touching code:
@@ -26,7 +26,7 @@ Everything after the code was accepted was fast, so the wait was inside the brow
 A front-end bug, not infrastructure. When post-login handling was moved from the component into a shared service helper (about three months earlier), the line that resets the loading flag on the success path was dropped. `git blame` on the file dated the change before the migration, which closed the "did we break it" question.
 
 ## Fix
-Reset the flag whenever verification finishes, in a `finally` block, not per branch:
+Recommended fix. When this was written the change had been identified but not yet applied, so treat it as a proposal until it ships. Reset the flag whenever verification finishes, in a `finally` block, not per branch:
 
 ```ts
 this.loading.set(true);
